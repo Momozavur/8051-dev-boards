@@ -2,7 +2,7 @@
 
 <img src="v2/board.webp" alt="Four-layer AT89S52 trainer with jumper matrix" width="100%" />
 
-Three boards progressing from an AT89S51 programming breakout to a socketed AT89S52 development board with sensors, actuator interfaces, and a solderless jumper matrix.
+Three boards designed for Yale’s Digital Systems class, progressing from an AT89S51 programming breakout to a socketed AT89S52 development board with sensors, actuator interfaces, and a solderless jumper matrix.
 
 ## What's Inside
 
