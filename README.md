@@ -1,7 +1,5 @@
 # 8051 – development boards
 
-*November 2026*
-
 <img src="v2/board.webp" alt="Four-layer AT89S52 trainer with jumper matrix" width="100%" />
 
 Three boards designed for Yale’s Digital Systems class, progressing from an AT89S51 programming breakout to a socketed AT89S52 development board with sensors, actuator interfaces, and a solderless jumper matrix.
@@ -61,3 +59,7 @@ Three boards designed for Yale’s Digital Systems class, progressing from an AT
 ## License
 
 This project is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+---
+
+*November 2026*
