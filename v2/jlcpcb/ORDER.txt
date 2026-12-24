@@ -1,0 +1,104 @@
+8051_DevBoard_V2 - JLCPCB order
+================================
+PCB
+  8051_DevBoard_V2-gerbers.zip   gerbers (RS-274X), Excellon PTH + NPTH drills, drill maps, job file
+  Layers 4   Size 300 x 265 mm   Thickness 1.6 mm   Outer copper 1 oz   Inner copper 0.5 oz
+  Surface finish: HASL lead-free or ENIG, either is fine.  Mask green, silk white.
+  Stackup: JLC04161H-7628 (or any standard 4-layer).  No impedance control.
+  Smallest drill 0.3 mm, smallest track / clearance 0.20 / 0.15 mm.
+  Four 2 mm routed isolation slots under the relays are on the Edge.Cuts layer.
+  Three 1 mm fiducials in 2 mm mask windows, top side.
+  Mask dams between pads under U10 and U22 (0.5 mm pitch) are below 0.2 mm;
+  let the fab window those.
+ASSEMBLY (top side only, SMD only)
+  8051_DevBoard_V2-bom-jlcpcb.csv   Comment / Designator / Footprint / LCSC Part #
+  8051_DevBoard_V2-cpl-jlcpcb.csv   Designator / Mid X / Mid Y / Layer / Rotation
+  Gerbers, drills and the placement file all use one origin: the board's
+  bottom-left corner.  If the placement preview puts the parts off the board,
+  the gerbers and the CPL were made with different origins - regenerate with
+  gen/fab.sh rather than nudging the CPL.
+  Every line is Economic-eligible, so this order can go as Economic.
+  25 of the 55 lines are Basic and 5 are Preferred Extended (no loading fee:
+  C7377, C107115, C7420339, C19077410, C19077538); the remaining 25 are Extended
+  because JLCPCB has no Basic part in that value/package (crystals, fuses,
+  33 pF, 8.2 nF, 10 uF/50 V 1210, the buck divider resistors) or because it
+  is an IC.
+  U22 (LSM6DSOTR) is deliberately NOT in this BOM.  Every LGA IMU at JLCPCB
+  is a "Standard only" part, so leaving it in would force the whole order to
+  Standard assembly.  It is in the DigiKey hand-fit list instead.  To have
+  JLCPCB fit it, switch the order to Standard and add one BOM line:
+  U22, C2655100.
+  J4/J7 are SHOU HAN TYPE-C 16PIN 2MD(073) (C2765186).  JLCPCB has rejected
+  three earlier listings for these two as unavailable, and nothing in their
+  parts API predicts it, so if it happens again just put the next code into
+  the BOM's LCSC column.  Each of these publishes the same recommended land
+  as the footprint on the board - 12 pads from 4.17 to 5.32 mm, 2.10x1.70
+  front slots, 1.80x1.40 rear slots, 0.65 mm posts - checked datasheet by
+  datasheet:
+      C2765186  SHOU HAN  TYPE-C 16PIN 2MD(073)  ~1,090,000 in stock
+      C393939   SHOU HAN  TYPE-C16PIN            ~411,000
+      C709357   Kinghelm  KH-TYPE-C-16P          ~232,000  (land not checked)
+  Already rejected: C3020560 (GCT USB4105-GF-A, oversold), C2894897 (HCTL),
+  C319148 (XKB).  If none of them can be placed, delete the J4/J7 line from
+  the BOM and the CPL and hand-solder the two connectors - DigiKey stocks the
+  GCT part, which is what the footprint was drawn for.
+  Rotations and centres in the CPL are already converted to JLCPCB's own
+  library convention, part by part (gen/jlc_rotations.csv, derived from
+  JLCPCB's library drawings): the SOIC, HTSSOP, TQFP, SOT-23-5 and resistor
+  array parts turn a quarter, the SOT-23s a half, and the USB-C centre moves
+  toward its pins.  Still look at the placement preview before confirming -
+  it is the only check that uses JLCPCB's live library.
+
+SMD + THT IN ONE ORDER (full/ folder; top-side only)
+  full/8051_DevBoard_V2-bom-jlcpcb-full.csv   64 lines, 234 parts
+  full/8051_DevBoard_V2-cpl-jlcpcb-full.csv
+  The surface-mount files and the through-hole files merged, for an order
+  where JLCPCB fits everything it can: upload this pair instead of the two
+  above.  Expect the quote to add the hand-soldering fee and the per-joint
+  fee for the 28 through-hole placements.  What it leaves - 97 parts on 16
+  lines - is in digikey/8051_DevBoard_V2-digikey-remainder.csv; that list
+  and the reasons are under THROUGH-HOLE ASSEMBLY below.
+
+THROUGH-HOLE ASSEMBLY (optional, tht/ folder)
+  tht/8051_DevBoard_V2-bom-jlcpcb-tht.csv   9 lines, 28 parts
+  tht/8051_DevBoard_V2-cpl-jlcpcb-tht.csv
+  Order this ONLY if you want JLCPCB to solder the through-hole side as
+  well.  It is priced separately: a hand-soldering fee per order plus a fee
+  per joint, and it adds about a day.  Upload these two files together with
+  the surface-mount pair - do not merge them into the SMD BOM, or the whole
+  order gets re-quoted.  Leaving this folder out changes nothing about the
+  rest of the order; the same parts are in the DigiKey hand-fit list.
+  NO 0.1 in HEADERS.  JLCPCB's order page reported zero stock for three
+  different makers' header codes in a row, across three sizes, while their
+  parts API showed tens of thousands of each - that API figure is LCSC's
+  shelf, not JLCPCB assembly stock, and no field in it predicts the order
+  page.  Three rejections across three manufacturers is the part category
+  rather than the part, so every pin header is now bought from DigiKey as
+  breakaway strip and fitted by hand.  gen/jlc_tht.csv keeps the codes and
+  the land checks on record; common.HDR_ON_JLC puts them back if JLCPCB
+  ever stocks them.
+  What is in it: the two screw terminal pairs, the 10 k trimmers, all
+  sixteen 5 mm LEDs, the phototransistor, the IR receiver, the three
+  100 uF 25 V electrolytics, and U1's DIP-40 socket.  28 placements.
+  The U1 line IS the socket, not the MCU - the AT89S52 pushes into it by
+  hand afterwards.  Every one of these was checked against JLCPCB's own
+  land drawing with gen/jlcfit.py before it went in.
+  What is NOT in it, and why - these stay hand-soldered:
+      SW1-SW21 (20 tactile switches)  JLCPCB has no 6x6 mm through-hole
+                                      tactile switch in stock at all
+      SW3 (8-way DIP switch)          none in their library
+      BT1 (CR2032 holder)             none on this land
+      DS1 (4-digit 7-segment)         none in their library
+      LCD1 (16x2 character LCD)       both listings show zero stock
+      K1, K2 (G5LE-14 DC5 relays)     4 in stock, and their land is 0.44 mm
+                                      off ours
+      C107, C110 (100 uF 50 V)        no 10 mm can on 5.0 mm leads
+      C120, C145 (470 uF 25 V)        only an 8x15 mm part, 2 in stock
+      J8 (barrel jack)                their DC-005 has 5 pads, ours has 3
+      BZ1 (buzzer)                    5.0 mm pitch, hand-soldered
+      U1 (AT89S52), U22 (IMU)         socketed / Standard-only
+      every 0.1 in pin header          no JLCPCB assembly stock, see above
+  BZ1 uses Buzzer_TDK_PS1240P02BT_D12.2mm_H6.5mm (5.0 mm lead pitch, matching
+  the TDK PS1240P02BT) with a 1 k ohm discharge resistor (R59) in parallel.
+  Note: the generator scripts and DigiKey remainder CSV referenced above
+  (gen/*, digikey/*) are not committed in this repository.
